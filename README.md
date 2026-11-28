@@ -1,6 +1,14 @@
 # network-tools
 
-Small, self-contained tools for inspecting and auditing a network you own.
+Small, self-contained command-line tools to **audit and inspect a network you own** — find
+devices **bypassing your DNS filtering** (Pi-hole / AdGuard / NextDNS), test for **DNS leaks**,
+and verify your DNS is actually **encrypted**. Pure shell, Linux & macOS.
+
+**Includes:**
+- **`dns-leak-check.sh`** — non-disruptive, per-host DNS leak & privacy posture check.
+- **`arp-dns-watch.sh`** — interactive monitor that finds LAN devices bypassing your resolver.
+
+🌐 Website: https://alexwiz117.github.io/network-tools/
 
 > ⚠️ **Authorised use only.** Everything here operates on the live LAN (ARP spoofing,
 > traffic interception). Run it only on networks you own or are explicitly authorised to
