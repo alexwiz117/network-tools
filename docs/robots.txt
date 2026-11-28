@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://alexwiz117.github.io/network-tools/sitemap.xml
