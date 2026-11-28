@@ -80,3 +80,17 @@ Works on Linux and macOS.
 ## License
 
 MIT — see [LICENSE](LICENSE). Authorized-use only.
+
+## Disclaimer
+
+These tools are provided for **education and authorized security testing only** — use them
+only on networks and devices you own or have explicit written permission to test. ARP
+spoofing and traffic interception are illegal on networks you do not control in most
+jurisdictions. The software is provided **as is, without warranty of any kind**, and the
+author accepts **no liability** for any misuse or damage. By using it you accept full
+responsibility for how and where you run it.
+
+## Contributing
+
+Personal project shared as-is. Issues and suggestions are welcome; please open an issue to
+discuss before sending a pull request.

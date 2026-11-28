@@ -1,0 +1,18 @@
+# This repo is PUBLIC — never commit captured traffic or tool output.
+# Captures/logs contain real MACs, IPs, queried domains, and possibly handshakes.
+*.cap
+*.pcap
+*.pcapng
+*.kismet*
+*.log
+arp-dns-watch.*.log
+dnsleak*.txt
+FOUND.txt
+candidate*.txt
+pwdattempt.txt
+hit.txt
+
+# Editor / OS cruft
+*~
+*.swp
+.DS_Store
