@@ -34,7 +34,7 @@ Then:
 
 Override auto-detection if needed:
 ```bash
-sudo IFACE=ens18 GATEWAY=192.168.18.1 PIHOLE=192.168.18.2 ./arp-dns-watch.sh
+sudo IFACE=ens18 GATEWAY=192.168.1.1 PIHOLE=192.168.1.2 ./arp-dns-watch.sh
 ```
 Full capture is saved to `/tmp/arp-dns-watch.<pid>.log`.
 
@@ -76,3 +76,7 @@ It reports:
 
 Run it on each device to compare. Needs `dig`; `curl` and `openssl` enable checks 3 and 5.
 Works on Linux and macOS.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Authorized-use only.
