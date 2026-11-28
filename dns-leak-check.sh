@@ -51,21 +51,21 @@ else
 fi
 
 # ----------------------------------------------------------------------------
-hdr "3. NextDNS in the path?"
+hdr "3. Encrypted upstream provider (NextDNS probe)"
 if [ "$HAVE_CURL" = 1 ]; then
   nd=$(curl -s -m6 https://test.nextdns.io 2>/dev/null)
   st=$(printf '%s' "$nd" | grep -oE '"status"[: ]*"[^"]*"' | grep -oE '[^"]*"$' | tr -d '"')
   pr=$(printf '%s' "$nd" | grep -oE '"protocol"[: ]*"[^"]*"' | grep -oE '[^"]*"$' | tr -d '"')
   pf=$(printf '%s' "$nd" | grep -oE '"profile"[: ]*"[^"]*"' | grep -oE '[^"]*"$' | tr -d '"')
   if [ "$st" = "ok" ]; then
-    ok "NextDNS active  (protocol=${pr:-?}  profile=${pf:-?})"
+    ok "Using NextDNS  (protocol=${pr:-?}  profile=${pf:-?})"
   elif [ -n "$st" ]; then
-    warn "NextDNS status='$st' — this host may NOT be going through NextDNS"
+    info "Not using NextDNS (status='$st') — fine if your upstream is another provider or recursive"
   else
-    warn "couldn't parse test.nextdns.io (no internet, or not using NextDNS)"
+    info "NextDNS probe inconclusive (no internet, or you use a different provider)"
   fi
 else
-  warn "curl not installed — skipping NextDNS check"
+  warn "curl not installed — skipping provider probe"
 fi
 
 # ----------------------------------------------------------------------------
@@ -97,12 +97,12 @@ hdr "6. DoH-bypass blocklist effective? (these bootstrap domains should be block
 for d in dns.google cloudflare-dns.com mozilla.cloudflare-dns.com use-application-dns.net; do
   r=$(dig +short +time=2 +tries=1 "$d" 2>/dev/null | head -1)
   if [ -z "$r" ] || [ "$r" = "0.0.0.0" ] || [ "$r" = "::" ]; then ok "$d blocked (${r:-NXDOMAIN})"
-  else warn "$d -> $r  (DoH bootstrap NOT blocked — add a DoH-bypass list to Pi-hole)"; fi
+  else warn "$d -> $r  (DoH bootstrap NOT blocked — add a DoH-bypass blocklist to your resolver)"; fi
 done
 
 # ----------------------------------------------------------------------------
 hdr "Verdict"
-echo "  Healthy posture: filtering ON, NextDNS 'ok', egress = your line, and the"
+echo "  Healthy posture: filtering ON, encrypted upstream in use, egress = your line, and the"
 echo "  bypass + DoH-bootstrap lines all 'blocked'. Any [! ] on a bypass line means a"
 echo "  device on this LAN could skip your filtering. This reflects only THIS host —"
 echo "  run it on each device, and use arp-dns-watch.sh to catch active bypassers."
