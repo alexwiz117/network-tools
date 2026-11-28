@@ -18,9 +18,17 @@ bad(){  printf "  ${R}[x ]${Z} %s\n" "$*"; }
 info(){ printf "  ${C} · ${Z} %s\n" "$*"; }
 hdr(){  printf "\n${B}== %s ==${Z}\n" "$*"; }
 
-command -v dig >/dev/null || { echo "need 'dig' (install dnsutils / bind-tools)"; exit 1; }
+command -v dig >/dev/null || { echo "need 'dig' (install dnsutils / bind-tools / bind)"; exit 1; }
 HAVE_CURL=$(command -v curl >/dev/null && echo 1 || echo 0)
 HAVE_SSL=$(command -v openssl >/dev/null && echo 1 || echo 0)
+
+# portable timeout — macOS ships neither `timeout` nor (usually) `gtimeout`
+pt(){ local s=$1; shift
+  if   command -v timeout  >/dev/null 2>&1; then timeout  "$s" "$@"
+  elif command -v gtimeout >/dev/null 2>&1; then gtimeout "$s" "$@"
+  else "$@" & local p=$!; ( sleep "$s"; kill -9 "$p" 2>/dev/null ) >/dev/null 2>&1 & local w=$!
+       wait "$p" 2>/dev/null; local r=$?; kill "$w" 2>/dev/null; return $r; fi
+}
 
 echo "${B}DNS posture check — $(hostname) — $(date '+%Y-%m-%d %H:%M')${Z}"
 
@@ -79,7 +87,7 @@ if [ "$HAVE_CURL" = 1 ]; then
   else ok "DoH -> cloudflare-dns.com blocked"; fi
 fi
 if [ "$HAVE_SSL" = 1 ]; then
-  if timeout 5 sh -c 'echo | openssl s_client -connect 1.1.1.1:853 2>/dev/null' | grep -q "CONNECTED\|Verify return"; then
+  if pt 5 sh -c 'echo | openssl s_client -connect 1.1.1.1:853 2>/dev/null | grep -q "CONNECTED\|Verify return"'; then
     warn "DoT 853 -> 1.1.1.1 reachable — encrypted bypass open"
   else ok "DoT 853 -> 1.1.1.1 blocked"; fi
 fi
