@@ -26,7 +26,8 @@ HAVE_SSL=$(command -v openssl >/dev/null && echo 1 || echo 0)
 pt(){ local s=$1; shift
   if   command -v timeout  >/dev/null 2>&1; then timeout  "$s" "$@"
   elif command -v gtimeout >/dev/null 2>&1; then gtimeout "$s" "$@"
-  else "$@" & local p=$!; ( sleep "$s"; kill -9 "$p" 2>/dev/null ) >/dev/null 2>&1 & local w=$!
+  else "$@" & local p=$!
+       ( sleep "$s"; kill -9 "$p" 2>/dev/null ) >/dev/null 2>&1 & local w=$!; disown "$w" 2>/dev/null
        wait "$p" 2>/dev/null; local r=$?; kill "$w" 2>/dev/null; return $r; fi
 }
 
@@ -62,7 +63,7 @@ if [ "$HAVE_CURL" = 1 ]; then
   elif [ -n "$st" ]; then
     info "Not using NextDNS (status='$st') — fine if your upstream is another provider or recursive"
   else
-    info "NextDNS probe inconclusive (no internet, or you use a different provider)"
+    info "NextDNS probe inconclusive — a different provider, recursive, or a forwarded (e.g. Pi-hole->unbound) path the probe can't attribute"
   fi
 else
   warn "curl not installed — skipping provider probe"
@@ -73,7 +74,7 @@ hdr "4. Where do your queries exit? (recursive resolver egress)"
 txt=$(dig +short +time=3 +tries=1 TXT o-o.myaddr.l.google.com 2>/dev/null | tr -d '"')
 eip=$(printf '%s\n' "$txt" | grep -viE 'client-subnet' | grep -E '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+|:' | head -1)
 ecs=$(printf '%s\n' "$txt" | grep -iE 'client-subnet' | head -1)
-info "resolver egress IP: ${eip:-unknown}  (should be NextDNS/your ISP, not a public 8.8.8.8/1.1.1.1)"
+info "resolver egress IP: ${eip:-unknown}  (should be your DNS provider / ISP, not a public 8.8.8.8/1.1.1.1)"
 [ -n "$ecs" ] && info "ECS sent upstream : ${ecs#edns0-client-subnet }  (your subnet revealed to authoritative servers)"
 
 # ----------------------------------------------------------------------------
