@@ -54,3 +54,25 @@ sudo apt-get install -y dsniff tcpdump iproute2 nmap     # Debian/Ubuntu/Kali
 - Cleanup sends **SIGINT (not SIGKILL)** to `arpspoof` so it re-broadcasts the correct ARP and
   heals; a `trap` restores forwarding and the gateway ARP entry on *any* exit.
 - It's a **live MITM while running** — use short windows.
+
+## `dns-leak-check.sh`
+
+A **non-disruptive** DNS posture check for the host it runs on — no MITM, no spoofing, no
+root. Complements `arp-dns-watch.sh`: that one finds *active* bypassers across the LAN; this
+one audits a single device thoroughly and safely.
+
+```bash
+./dns-leak-check.sh
+```
+It reports:
+1. The configured resolver(s) (incl. systemd-resolved, and any **fallback** that could leak).
+2. Whether local filtering (Pi-hole/AdGuard) is actually working.
+3. Whether **NextDNS** is in the path (via `test.nextdns.io`) — protocol + profile.
+4. The **egress resolver IP** your queries exit from (should be NextDNS/your ISP) + the ECS
+   subnet revealed upstream.
+5. Whether this host **can bypass** to external DNS — plaintext `53`, DoH `443`, DoT `853`.
+6. Whether a **DoH-bypass blocklist** is effective (bootstrap domains like `dns.google`,
+   `cloudflare-dns.com` should resolve to `0.0.0.0`/NXDOMAIN).
+
+Run it on each device to compare. Needs `dig`; `curl` and `openssl` enable checks 3 and 5.
+Works on Linux and macOS.
